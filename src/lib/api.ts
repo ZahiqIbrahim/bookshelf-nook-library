@@ -8,6 +8,7 @@ export const API_BASE_URL = (
 
 const TOKEN_KEY = "bookLibrary.token";
 const EMAIL_KEY = "bookLibrary.pendingEmail";
+export const passwordResetAvailable = import.meta.env.VITE_AUTH_MODE !== "worker-password";
 
 // ---------- token + carried email ----------
 export const getToken = () =>

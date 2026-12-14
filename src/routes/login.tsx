@@ -2,7 +2,7 @@ import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-ro
 import { useState } from "react";
 import { AuthShell } from "@/components/AuthShell";
 import { Field, Spinner } from "@/components/ui-basic";
-import { Api, getPendingEmail, getToken, parseApiError, setPendingEmail, setToken } from "@/lib/api";
+import { Api, getPendingEmail, getToken, parseApiError, passwordResetAvailable, setPendingEmail, setToken } from "@/lib/api";
 
 export const Route = createFileRoute("/login")({
   ssr: false,
@@ -52,7 +52,9 @@ function Login() {
         <Field id="password" label="Password" error={errs.password}>
           <input id="password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         </Field>
-        <p className="right small"><Link to="/forgot-password" onClick={() => email && setPendingEmail(email)}>Forgot password?</Link></p>
+        {passwordResetAvailable && (
+          <p className="right small"><Link to="/forgot-password" onClick={() => email && setPendingEmail(email)}>Forgot password?</Link></p>
+        )}
         {msg && <p className="error-text" role="alert">{msg}</p>}
         <button className="btn btn--primary btn--block" disabled={busy}>{busy ? <Spinner /> : "Log in"}</button>
       </form>

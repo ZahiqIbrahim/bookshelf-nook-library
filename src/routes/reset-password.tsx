@@ -1,14 +1,15 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { AuthShell } from "@/components/AuthShell";
 import { OtpInput } from "@/components/OtpInput";
 import { Field, Spinner } from "@/components/ui-basic";
 import { useCooldown } from "@/hooks/useCooldown";
-import { Api, getPendingEmail, parseApiError, setPendingEmail } from "@/lib/api";
+import { Api, getPendingEmail, parseApiError, passwordResetAvailable, setPendingEmail } from "@/lib/api";
 import { toast } from "@/lib/toast";
 
 export const Route = createFileRoute("/reset-password")({
   ssr: false,
+  beforeLoad: () => { if (!passwordResetAvailable) throw redirect({ to: "/login", replace: true }); },
   head: () => ({ meta: [
     { title: "Reset password — Bookshelf" },
     { name: "description", content: "Choose a new password for your library." },
