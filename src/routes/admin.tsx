@@ -1,10 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { AuthShell } from "@/components/AuthShell";
-import { EmailCodeForm } from "@/components/EmailCodeForm";
 import { Brand } from "@/components/Brand";
 import { Field, Spinner } from "@/components/ui-basic";
-import { AdminApi, emailCodeSignIn, parseApiError, type AdminStats } from "@/lib/api";
+import { AdminApi, parseApiError, type AdminStats } from "@/lib/api";
 
 type AdminSession = { token: string; expiresAt: number };
 const SESSION_KEY = "bookLibrary.adminSession";
@@ -55,16 +54,7 @@ function AdminPage() {
 
   return session
     ? <AdminDashboard token={session.token} signOut={signOut} />
-    : emailCodeSignIn
-      ? <AuthShell title="Admin sign-in" footer={<Link to="/login">Back to Bookshelf sign-in</Link>}>
-          {notice && <p className="admin-notice" role="status">{notice}</p>}
-          <EmailCodeForm prefix="admin" sendCode={AdminApi.sendCode}
-            verifyCode={async (email, code) => {
-              const { token, expiresIn } = await AdminApi.verifyCode(email, code);
-              signIn(token, expiresIn);
-            }} />
-        </AuthShell>
-      : <AdminLogin notice={notice} onSignedIn={signIn} />;
+    : <AdminLogin notice={notice} onSignedIn={signIn} />;
 }
 
 function AdminLogin({

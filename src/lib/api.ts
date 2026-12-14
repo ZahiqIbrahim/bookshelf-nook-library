@@ -9,8 +9,6 @@ export const API_BASE_URL = (
 const TOKEN_KEY = "bookLibrary.token";
 const EMAIL_KEY = "bookLibrary.pendingEmail";
 
-export const emailCodeSignIn = import.meta.env.VITE_AUTH_MODE === "email-code";
-
 // ---------- token + carried email ----------
 export const getToken = () =>
   typeof window === "undefined" ? null : window.localStorage.getItem(TOKEN_KEY);
@@ -101,10 +99,6 @@ export interface AdminStats {
 }
 
 export const AdminApi = {
-  sendCode: (email: string) => adminApi.post("/code", { email }),
-  verifyCode: (email: string, code: string) =>
-    adminApi.post<{ data: { token: string; expiresIn: number } }>("/verify-code", { email, code })
-      .then((response) => response.data.data),
   login: (credentials: { email: string; password: string }) =>
     adminApi.post<{ data: { token: string; expiresIn: number } }>("/login", credentials)
       .then((response) => response.data.data),
@@ -117,9 +111,6 @@ export const AdminApi = {
 };
 
 export const Api = {
-  sendCode: (email: string, userName?: string) => api.post("/auth/code", { email, userName }),
-  verifyCode: (email: string, code: string) =>
-    api.post<{ data: AuthData }>("/auth/verify-code", { email, code }).then((r) => r.data.data),
   health: () => api.get("/health/hello"),
 
   signup: (b: { userName: string; email: string; password: string }) =>

@@ -1,9 +1,8 @@
 import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { AuthShell } from "@/components/AuthShell";
-import { EmailCodeForm } from "@/components/EmailCodeForm";
 import { Field, Spinner } from "@/components/ui-basic";
-import { Api, emailCodeSignIn, getPendingEmail, getToken, parseApiError, setPendingEmail, setToken } from "@/lib/api";
+import { Api, getPendingEmail, getToken, parseApiError, setPendingEmail, setToken } from "@/lib/api";
 
 export const Route = createFileRoute("/login")({
   ssr: false,
@@ -14,24 +13,8 @@ export const Route = createFileRoute("/login")({
     { property: "og:title", content: "Log in — Bookshelf" },
     { property: "og:description", content: "Log in to your personal library." },
   ] }),
-  component: emailCodeSignIn ? EmailLogin : Login,
+  component: Login,
 });
-
-function EmailLogin() {
-  const navigate = useNavigate();
-  return (
-    <AuthShell title="Log in" subtitle="Open your personal library."
-      footer={<>New here? <Link to="/signup">Sign up</Link></>}>
-      <EmailCodeForm prefix="login" initialEmail={getPendingEmail()} sendCode={Api.sendCode}
-        verifyCode={async (email, code) => {
-          const session = await Api.verifyCode(email, code);
-          setPendingEmail(email);
-          setToken(session.token);
-          await navigate({ to: "/", replace: true });
-        }} />
-    </AuthShell>
-  );
-}
 
 function Login() {
   const navigate = useNavigate();

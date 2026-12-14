@@ -1,13 +1,12 @@
-import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { AuthShell } from "@/components/AuthShell";
 import { Field, Spinner } from "@/components/ui-basic";
-import { Api, emailCodeSignIn, getPendingEmail, parseApiError, setPendingEmail } from "@/lib/api";
+import { Api, getPendingEmail, parseApiError, setPendingEmail } from "@/lib/api";
 import { toast } from "@/lib/toast";
 
 export const Route = createFileRoute("/forgot-password")({
   ssr: false,
-  beforeLoad: () => { if (emailCodeSignIn) throw redirect({ to: "/login", replace: true }); },
   head: () => ({ meta: [
     { title: "Forgot password — Bookshelf" },
     { name: "description", content: "Get a code to reset your password." },
