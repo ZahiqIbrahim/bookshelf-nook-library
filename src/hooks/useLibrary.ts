@@ -61,7 +61,14 @@ export function useLibrary() {
     }));
   };
 
-  return { library, status, reload: load, setCaption, addSaved, removeBook, updateBook, lastAddedBookId };
+  const updateFavorite = (id: string, favorite: boolean, favoriteQuote: string) => {
+    setLibrary((library) => library && ({
+      ...library,
+      books: library.books.map((book) => book.id === id ? { ...book, favorite, favoriteQuote } : book),
+    }));
+  };
+
+  return { library, status, reload: load, setCaption, addSaved, removeBook, updateBook, updateFavorite, lastAddedBookId };
 }
 
 /** Public, read-only library. */

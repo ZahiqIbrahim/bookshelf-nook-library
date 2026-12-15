@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BookOpen } from "lucide-react";
+import { BookOpen, Heart } from "lucide-react";
 import { Api, parseApiError } from "@/lib/api";
 import { authorsText, normalizeColor, yearText, type SavedBook, type ShelfBook } from "@/lib/books";
 import { toast } from "@/lib/toast";
@@ -19,12 +19,13 @@ function Swatch({ color }: { color: string }) {
 
 /** Saved books already carry detail data. Older summaries can fetch it on demand. */
 export function BookModal({
-  shelf, onClose, onSaved, onRemoved,
+  shelf, onClose, onSaved, onRemoved, onFavorite,
 }: {
   shelf: ShelfBook;
   onClose: () => void;
   onSaved: (id: string, caption: string, from: boolean, read: boolean) => void;
   onRemoved: (id: string, wasRead: boolean) => void;
+  onFavorite: (id: string, favorite: boolean, quote: string) => void;
 }) {
   const [book, setBook] = useState<SavedBook | null>(() => typeof shelf.read === "boolean" ? ({
     _id: shelf.id,
@@ -36,12 +37,16 @@ export function BookModal({
     coverUrl: shelf.coverUrl,
     caption: shelf.caption,
     read: shelf.read,
+    favorite: shelf.favorite,
+    favoriteQuote: shelf.favoriteQuote,
   }) : null);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState(false);
   const [read, setRead] = useState(false);
   const [caption, setCaption] = useState("");
-  const [busy, setBusy] = useState<"" | "save" | "remove">("");
+  const [favorite, setFavorite] = useState(shelf.favorite === true);
+  const [quote, setQuote] = useState(shelf.favoriteQuote ?? "");
+  const [busy, setBusy] = useState<"" | "save" | "remove" | "favorite">("");
   const [confirming, setConfirming] = useState(false);
 
   useEffect(() => {
@@ -91,6 +96,18 @@ export function BookModal({
     }
   };
 
+  const saveFavorite = async (next: boolean) => {
+    setBusy("favorite");
+    try {
+      await Api.setFavorite({ bookId: shelf.id, favorite: next, favoriteQuote: quote });
+      setFavorite(next);
+      onFavorite(shelf.id, next, quote);
+      toast(next ? "Added to favorites." : "Removed from favorites.", "success");
+    } catch (error) {
+      toast(parseApiError(error, "Could not update favorite.").message, "error");
+    } finally { setBusy(""); }
+  };
+
   return (
     <Modal label={title} onClose={onClose}>
       <div className="book-detail">
@@ -108,6 +125,21 @@ export function BookModal({
                 <dt>Status</dt><dd>{book.read ? <span className="badge badge--read">Read</span> : <span className="badge">Not read yet</span>}</dd>
                 <dt>Colour</dt><dd><Swatch color={color} /></dd>
               </dl>
+              <div className="favorite-editor">
+                <label className="label" htmlFor="favorite-quote">Favorite quote</label>
+                <textarea id="favorite-quote" rows={2} maxLength={2000} value={quote}
+                  onChange={(event) => setQuote(event.target.value)} placeholder="Add a quote from this book" />
+                <div className="favorite-editor__actions">
+                  <button className="btn btn--sm" disabled={!!busy} aria-pressed={favorite}
+                    onClick={() => void saveFavorite(!favorite)}>
+                    <Heart size={16} fill={favorite ? "currentColor" : "none"} aria-hidden />
+                    {favorite ? "Remove favorite" : "Add to favorites"}
+                  </button>
+                  {favorite && quote !== (shelf.favoriteQuote ?? "") && (
+                    <button className="btn btn--sm" disabled={!!busy} onClick={() => void saveFavorite(true)}>Save quote</button>
+                  )}
+                </div>
+              </div>
               {editing ? (
                 <div className="edit-box">
                   <label className="check"><input type="checkbox" checked={read} onChange={(e) => setRead(e.target.checked)} /> Read</label>

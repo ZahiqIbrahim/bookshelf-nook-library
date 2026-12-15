@@ -164,6 +164,7 @@ export const Api = {
   removeBook: (bookId: string) => api.delete("/books/remove-book", { data: { bookId } }),
   editLibraryCaption: (caption: string) => api.patch("/books/edit-library-caption", { caption }),
   editBook: (b: { bookId: string; caption: string; read: boolean }) => api.patch("/books/edit-book", b),
+  setFavorite: (b: { bookId: string; favorite: boolean; favoriteQuote: string }) => api.patch("/books/favorite", b),
   getBook: (bookId: string, signal?: AbortSignal) =>
     api.get(`/books/get-book/${encodeURIComponent(bookId)}`, { signal }).then((r) => {
       // Response nests book inside book — unwrap defensively.

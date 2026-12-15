@@ -115,7 +115,10 @@ function MyLibrary() {
         )}
       </main>
       {open && (
-        <BookModal key={open.id} shelf={open} onClose={() => setOpen(null)} onSaved={lib.updateBook} onRemoved={lib.removeBook} />
+        <BookModal key={open.id} shelf={open} onClose={() => setOpen(null)} onSaved={lib.updateBook} onRemoved={lib.removeBook} onFavorite={(id, favorite, favoriteQuote) => {
+          lib.updateFavorite(id, favorite, favoriteQuote);
+          setOpen((book) => book && book.id === id ? { ...book, favorite, favoriteQuote } : book);
+        }} />
       )}
     </div>
   );

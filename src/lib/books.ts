@@ -20,6 +20,8 @@ export interface SavedBook {
   coverColor?: string | null;
   read?: boolean;
   caption?: string | null;
+  favorite?: boolean;
+  favoriteQuote?: string;
 }
 
 /** 3. Shelf summary. Identified by id. From get-library and the public library. */
@@ -34,6 +36,8 @@ export interface ShelfBook {
   coverUrl?: string | null;
   caption?: string | null;
   read?: boolean | null;
+  favorite?: boolean;
+  favoriteQuote?: string;
 }
 
 export interface ShelfLibrary {
@@ -58,6 +62,8 @@ export const savedToShelf = (b: SavedBook): ShelfBook => ({
   coverUrl: b.coverUrl ?? null,
   caption: b.caption ?? null,
   read: b.read ?? null,
+  favorite: b.favorite ?? false,
+  favoriteQuote: b.favoriteQuote ?? "",
 });
 
 export const normalizeLibrary = (l: Partial<ShelfLibrary> | null | undefined): ShelfLibrary => {
@@ -71,6 +77,8 @@ export const normalizeLibrary = (l: Partial<ShelfLibrary> | null | undefined): S
     coverUrl: b.coverUrl ?? null,
     caption: b.caption ?? null,
     read: typeof b.read === "boolean" ? b.read : null,
+    favorite: b.favorite === true,
+    favoriteQuote: b.favoriteQuote ?? "",
   }));
   return {
     libraryName: l?.libraryName || "My library",

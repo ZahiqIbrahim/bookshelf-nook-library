@@ -2,6 +2,7 @@ import { memo, useState, type ReactNode } from "react";
 import { BookOpen } from "lucide-react";
 import type { ShelfBook, ShelfLibrary } from "@/lib/books";
 import { Spine } from "./Spine";
+import { Favorites } from "./Favorites";
 
 const BOOKS_PER_BATCH = 60;
 
@@ -44,6 +45,7 @@ export function Bookshelf({
         )}
       </header>
       {searchSlot}
+      <Favorites books={library.books.filter((book) => book.favorite)} onOpen={onOpen} />
       <section className="shelves" aria-labelledby="shelves-heading">
         <h2 id="shelves-heading">On the shelf</h2>
         {library.books.length ? <SpineList books={library.books} onOpen={onOpen} lastAddedBookId={lastAddedBookId} /> : (
