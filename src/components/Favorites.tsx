@@ -63,10 +63,10 @@ export function Favorites({ books, onOpen }: { books: ShelfBook[]; onOpen: (book
         {books.map((book, cardIndex) => {
           const offset = cardIndex - bounded;
           const distance = Math.abs(offset);
-          const opacity = Math.max(0, Math.min(1, (1.5 - distance) * 3));
+          const opacity = Math.max(0, Math.min(1, (1.5 - distance) * 6));
           const style = {
             "--shift": (offset * 110 - 50) + "%",
-            "--tilt": Math.max(-1, Math.min(1, offset)) * -43 + "deg",
+            "--tilt": Math.max(-1.5, Math.min(1.5, offset)) * -60 + "deg",
             "--scale": 1 - Math.min(distance, 1) * .18,
             "--visibility": opacity,
             zIndex: Math.max(1, 10 - Math.round(distance * 3)),
