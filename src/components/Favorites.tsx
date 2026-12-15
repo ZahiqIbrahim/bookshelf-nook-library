@@ -1,77 +1,106 @@
-import { useEffect, useRef, useState } from "react";
+﻿import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { BookOpen, ChevronLeft, ChevronRight } from "lucide-react";
 import { authorsText, normalizeColor, yearText, type ShelfBook } from "@/lib/books";
 
 export function Favorites({ books, onOpen }: { books: ShelfBook[]; onOpen: (book: ShelfBook) => void }) {
-  const [activeId, setActiveId] = useState(books[0]?.id);
-  const container = useRef<HTMLDivElement>(null);
-  const selected = books.findIndex((book) => book.id === activeId);
-  const index = selected >= 0 ? selected : 0;
+  const [position, setPosition] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const drag = useRef<{ x: number; position: number; moved: boolean } | null>(null);
+  const ignoreClick = useRef(false);
+  const viewport = useRef<HTMLDivElement>(null);
+  const bounded = Math.max(0, Math.min(position, books.length - 1));
+  const index = Math.round(bounded);
   const active = books[index];
 
   useEffect(() => {
-    if (!books.some((book) => book.id === activeId)) setActiveId(books[0]?.id);
-  }, [activeId, books]);
+    setPosition((current) => Math.max(0, Math.min(current, books.length - 1)));
+  }, [books.length]);
 
-  function moveTo(position: number) {
-    const next = Math.max(0, Math.min(books.length - 1, position));
-    setActiveId(books[next].id);
-    const track = container.current;
-    const item = track?.querySelector<HTMLElement>('[data-position="' + next + '"]');
-    if (track && item) {
-      track.scrollTo({ left: item.offsetLeft + item.offsetWidth / 2 - track.clientWidth / 2,
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
-    }
+  function moveTo(next: number) {
+    setPosition(Math.max(0, Math.min(books.length - 1, next)));
+  }
+
+  function startDrag(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType === "mouse" && event.button !== 0 && event.button !== 2) return;
+    drag.current = { x: event.clientX, position: bounded, moved: false };
+    ignoreClick.current = false;
+    (event.target as HTMLElement).setPointerCapture(event.pointerId);
+    setDragging(true);
+  }
+
+  function moveDrag(event: PointerEvent<HTMLDivElement>) {
+    if (!drag.current) return;
+    const distance = event.clientX - drag.current.x;
+    if (Math.abs(distance) > 4) drag.current.moved = true;
+    const width = viewport.current?.querySelector<HTMLElement>(".favorites__item")?.offsetWidth ?? 180;
+    const spacing = width * 1.1;
+    moveTo(drag.current.position - distance / spacing);
+  }
+
+  function endDrag(event: PointerEvent<HTMLDivElement>) {
+    if (!drag.current) return;
+    ignoreClick.current = drag.current.moved || event.button === 2;
+    drag.current = null;
+    setDragging(false);
   }
 
   if (!active) return null;
 
   return (
     <section className="favorites" aria-labelledby="favorites-heading">
-      <header className="favorites__header">
-        <div><p className="favorites__eyebrow">Your collection</p><h2 id="favorites-heading">Favorites</h2></div>
-        <div className="favorites__controls">
-          <button className="favorites__arrow" aria-label="Previous favorite" disabled={index === 0} onClick={() => moveTo(index - 1)}><ChevronLeft size={20} aria-hidden /></button>
-          <button className="favorites__arrow" aria-label="Next favorite" disabled={index === books.length - 1} onClick={() => moveTo(index + 1)}><ChevronRight size={20} aria-hidden /></button>
-        </div>
-      </header>
-      <div className="favorites__viewport" ref={container} role="region" aria-label="Favorite books"
-        tabIndex={0}
+      <h2 id="favorites-heading" className="favorites__heading">Favorites</h2>
+      <div className={"favorites__viewport" + (dragging ? " is-dragging" : "")} ref={viewport}
+        role="region" aria-label="Favorite books. Drag to browse or use arrow keys." tabIndex={0}
+        onContextMenu={(event) => event.preventDefault()}
+        onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag}
+        onPointerCancel={endDrag}
         onKeyDown={(event) => {
           if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
             event.preventDefault();
             moveTo(index + (event.key === "ArrowRight" ? 1 : -1));
           }
-        }}
-        onScroll={(event) => {
-          const track = event.currentTarget;
-          const center = track.scrollLeft + track.clientWidth / 2;
-          const cards = Array.from(track.querySelectorAll<HTMLElement>("[data-position]"));
-          const closest = cards.reduce((best, card) =>
-            Math.abs(card.offsetLeft + card.offsetWidth / 2 - center) <
-            Math.abs(best.offsetLeft + best.offsetWidth / 2 - center) ? card : best, cards[0]);
-          if (closest) setActiveId(books[Number(closest.dataset.position)]?.id);
         }}>
-        {books.map((book, position) => (
-          <div className="favorites__item" data-position={position} key={book.id}>
-            <button className={"favorites__cover" + (position === index ? " is-active" : position < index ? " is-left" : " is-right")}
-              aria-label={(position === index ? "Open " : "Show ") + book.title}
-              onClick={() => position === index ? onOpen(book) : moveTo(position)}>
-              {book.coverUrl ? <img src={book.coverUrl} alt="" loading="lazy"
-                onError={(event) => { event.currentTarget.hidden = true; }} /> : null}
-              <span className="favorites__fallback" style={{ backgroundColor: normalizeColor(book.color) }}>
-                <BookOpen size={24} aria-hidden /><span>{book.title}</span>
-              </span>
-            </button>
-          </div>
-        ))}
+        {books.map((book, cardIndex) => {
+          const offset = cardIndex - bounded;
+          const distance = Math.abs(offset);
+          const opacity = Math.max(0, Math.min(1, (1.5 - distance) * 3));
+          const style = {
+            "--shift": (offset * 110 - 50) + "%",
+            "--tilt": Math.max(-1, Math.min(1, offset)) * -43 + "deg",
+            "--scale": 1 - Math.min(distance, 1) * .18,
+            "--visibility": opacity,
+            zIndex: Math.max(1, 10 - Math.round(distance * 3)),
+            pointerEvents: opacity > .05 ? "auto" : "none",
+          } as CSSProperties;
+          return (
+            <div className="favorites__item" key={book.id} style={style} aria-hidden={opacity < .05}>
+              <button className="favorites__cover" tabIndex={cardIndex === index ? 0 : -1}
+                aria-label={(cardIndex === index ? "Open " : "Show ") + book.title}
+                onClick={() => {
+                  if (ignoreClick.current) { ignoreClick.current = false; return; }
+                  if (cardIndex === index) onOpen(book);
+                  else moveTo(cardIndex);
+                }}>
+                {book.coverUrl ? <img src={book.coverUrl} alt="" draggable={false}
+                  onError={(event) => { event.currentTarget.hidden = true; }} /> : null}
+                <span className="favorites__fallback" style={{ backgroundColor: normalizeColor(book.color) }}>
+                  <BookOpen size={24} aria-hidden /><span>{book.title}</span>
+                </span>
+              </button>
+            </div>
+          );
+        })}
       </div>
       <div className="favorites__detail" aria-live="polite">
-        <p className="favorites__count">{index + 1} / {books.length}</p>
         <h3>{active.title}</h3>
         <p className="favorites__author">{authorsText(active.authors)}{active.publishYear ? " · " + yearText(active.publishYear) : ""}</p>
         {active.favoriteQuote && <blockquote>“{active.favoriteQuote}”</blockquote>}
       </div>
+      <nav className="favorites__controls" aria-label="Browse favorites">
+        <button className="favorites__arrow" aria-label="Previous favorite" disabled={index === 0} onClick={() => moveTo(index - 1)}><ChevronLeft size={20} aria-hidden /></button>
+        <span className="favorites__count">{index + 1} / {books.length}</span>
+        <button className="favorites__arrow" aria-label="Next favorite" disabled={index === books.length - 1} onClick={() => moveTo(index + 1)}><ChevronRight size={20} aria-hidden /></button>
+      </nav>
     </section>
   );
 }
