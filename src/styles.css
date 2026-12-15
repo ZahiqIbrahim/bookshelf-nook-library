@@ -565,7 +565,7 @@ input:not([type=checkbox]):focus, textarea:focus {
   transform: translateX(var(--shift)) rotateY(var(--tilt)) scale(var(--scale));
   transition: transform .42s cubic-bezier(.22, 1, .36, 1), opacity .3s ease;
   transform-style: preserve-3d;
-  transform-origin: center top;
+  transform-origin: center calc(var(--cover-width) * .75);
 }
 .favorites__viewport.is-dragging .favorites__item { transition: none; }
 .favorites__item::before {
