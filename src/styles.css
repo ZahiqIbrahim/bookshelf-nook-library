@@ -554,7 +554,7 @@ input:not([type=checkbox]):focus, textarea:focus {
 .favorites__viewport {
   --cover-width: clamp(115px, 24vw, 205px);
   --cover-spacing: clamp(100px, 29vw, 220px);
-  position: relative; display: block; width: 100%; height: calc(var(--cover-width) * 1.5 + 5rem);
+  position: relative; display: block; width: 100%; height: calc(var(--cover-width) * 1.5 + 7rem);
   padding: 0; overflow: hidden; perspective: 1000px; touch-action: pan-y; cursor: grab;
   user-select: none; -webkit-user-select: none;
 }
