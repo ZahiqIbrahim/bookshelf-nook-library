@@ -1,6 +1,7 @@
 import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { AuthShell } from "@/components/AuthShell";
+import { PasswordInput } from "@/components/PasswordInput";
 import { Field, Spinner } from "@/components/ui-basic";
 import { Api, getToken, parseApiError, setPendingEmail, setToken } from "@/lib/api";
 
@@ -64,7 +65,7 @@ function Signup() {
           <input id="email" type="email" value={f.email} onChange={set("email")} autoComplete="email" aria-invalid={!!errs.email} />
         </Field>
         <Field id="password" label="Password (8–72 characters)" error={errs.password}>
-          <input id="password" type="password" value={f.password} onChange={set("password")} autoComplete="new-password" aria-invalid={!!errs.password} />
+          <PasswordInput id="password" value={f.password} onChange={set("password")} autoComplete="new-password" aria-invalid={!!errs.password} />
         </Field>
         {msg && <p className="error-text" role="alert">{msg.text} {msg.login && <Link to="/login">Log in instead</Link>}</p>}
         <button className="btn btn--primary btn--block" disabled={busy}>{busy ? <Spinner /> : "Create account"}</button>

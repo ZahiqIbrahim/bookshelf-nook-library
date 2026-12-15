@@ -30,6 +30,10 @@ export function Bookshelf({
               <dt>Books read</dt>
               <dd>{library.booksRead}</dd>
             </div>
+            <div>
+              <dt>Likes</dt>
+              <dd>{(library.likes ?? 0).toLocaleString()}</dd>
+            </div>
           </dl>
         </div>
         {actions && <div className="library-head__actions">{actions}</div>}

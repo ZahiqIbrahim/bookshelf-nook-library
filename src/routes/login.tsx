@@ -1,6 +1,7 @@
 import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { AuthShell } from "@/components/AuthShell";
+import { PasswordInput } from "@/components/PasswordInput";
 import { Field, Spinner } from "@/components/ui-basic";
 import { Api, getPendingEmail, getToken, parseApiError, passwordResetAvailable, setPendingEmail, setToken } from "@/lib/api";
 
@@ -51,7 +52,7 @@ function Login() {
           <input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         </Field>
         <Field id="password" label="Password" error={errs.password}>
-          <input id="password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <PasswordInput id="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         </Field>
         {passwordResetAvailable && (
           <p className="right small"><Link to="/forgot-password" onClick={() => email && setPendingEmail(email)}>Forgot password?</Link></p>
