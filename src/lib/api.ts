@@ -94,10 +94,19 @@ type AuthData = { user: { id: string; email: string }; token: string };
 
 export interface AdminStats {
   summary: { totalLibraries: number; totalBooks: number; booksRead: number; unreadBooks: number };
-  libraries: Array<{ id: string; name: string; totalBooks: number; booksRead: number }>;
+  libraries: Array<{ id: string; userId?: string; name: string; totalBooks: number; booksRead: number; likes: number }>;
   page: number;
   totalPages: number;
 }
+
+interface CommunityLibraries {
+  libraries: Array<{ userId: string; name: string; totalBooks: number; likes: number }>;
+  page: number;
+  hasMore: boolean;
+}
+
+interface LibraryLike { liked: boolean; likes: number }
+const libraryLikeUrl = (userId: string) => "/api/v1/community/libraries/" + encodeURIComponent(userId) + "/like";
 
 export const AdminApi = {
   login: (credentials: { email: string; password: string }) =>
@@ -113,6 +122,19 @@ export const AdminApi = {
 
 export const Api = {
   health: () => api.get("/health/hello"),
+  communityLibraries: (q: string, page: number, signal?: AbortSignal) =>
+    rootApi.get<{ data: CommunityLibraries }>("/api/v1/community/libraries", {
+      params: { q, page }, signal,
+    }).then((response) => response.data.data),
+  libraryLike: (userId: string, token: string, signal?: AbortSignal) =>
+    rootApi.get<{ data: LibraryLike }>(libraryLikeUrl(userId), {
+      headers: { Authorization: "Bearer " + token }, signal,
+    }).then((response) => response.data.data),
+  setLibraryLike: (userId: string, token: string, liked: boolean) =>
+    rootApi.request<{ data: LibraryLike }>({
+      method: liked ? "PUT" : "DELETE", url: libraryLikeUrl(userId),
+      headers: { Authorization: "Bearer " + token },
+    }).then((response) => response.data.data),
 
   signup: (b: { userName: string; email: string; password: string }) =>
     api.post<{ data: AuthData }>("/auth/signup", b).then((r) => r.data.data),

@@ -1,4 +1,4 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Link2, Pencil } from "lucide-react";
 import { Brand } from "@/components/Brand";
@@ -85,7 +85,10 @@ function MyLibrary() {
     <div className="page">
       <header className="topbar">
         <Brand />
-        <UserMenu email={email} />
+        <div className="topbar-actions">
+          <Link to="/community" search={{ q: "", page: 1 }} className="btn btn--sm">Community</Link>
+          <UserMenu email={email} />
+        </div>
       </header>
       <main className="page__main">
         {lib.status === "loading" && <div className="state"><Spinner /> Loading your library…</div>}

@@ -158,14 +158,21 @@ function AdminDashboard({ token, signOut }: { token: string; signOut: (reason?: 
               {stats.libraries.length ? (
                 <div className="admin-table-wrap">
                   <table className="admin-table" aria-labelledby="admin-libraries-title">
-                    <thead><tr><th scope="col">Library name</th><th scope="col">Books</th><th scope="col">Read</th><th scope="col">Unread</th></tr></thead>
+                    <thead><tr><th scope="col">Library name</th><th scope="col">Books</th><th scope="col">Read</th><th scope="col">Unread</th><th scope="col">Likes</th></tr></thead>
                     <tbody>
                       {stats.libraries.map((library) => (
                         <tr key={library.id}>
-                          <th scope="row">{library.name}</th>
+                            <th scope="row">
+                              {library.userId ? (
+                                <Link to="/library/$userId" params={{ userId: library.userId }}>
+                                  {library.name}
+                                </Link>
+                              ) : library.name}
+                            </th>
                           <td>{library.totalBooks.toLocaleString()}</td>
                           <td>{library.booksRead.toLocaleString()}</td>
                           <td>{(library.totalBooks - library.booksRead).toLocaleString()}</td>
+                          <td>{(library.likes ?? 0).toLocaleString()}</td>
                         </tr>
                       ))}
                     </tbody>

@@ -233,6 +233,7 @@ textarea { resize: vertical; }
   display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.25rem; padding-block: .6rem;
   padding-inline: max(clamp(1rem, 4vw, 2rem), calc((100% - 72rem) / 2)); border-bottom: 1px solid var(--line);
 }
+.topbar-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem; }
 .brand { display: inline-flex; gap: .65rem; align-items: center; color: var(--ink); font-size: 1.075rem; font-weight: 680; letter-spacing: -.025em; }
 .brand__mark { flex: none; color: var(--brand-accent); }
 .brand-link { text-decoration: none; }
@@ -280,8 +281,20 @@ textarea { resize: vertical; }
 .admin-table tbody th { font-weight: 620; overflow-wrap: anywhere; }
 .admin-table :is(td, th):not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
 .admin-table tbody tr:last-child > * { border-bottom: 0; }
-.admin-pagination { display: flex; align-items: center; justify-content: flex-end; gap: .7rem; margin-top: .75rem; }
+.admin-pagination, .community-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .7rem; margin-top: .75rem; }
 .admin-dashboard > .state--error { margin-bottom: 1rem; }
+.community-page { max-width: 48rem; }
+.community-search { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.25rem; }
+.community-search input { flex: 1 1 14rem; min-width: 0; }
+.community-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: .5rem; background: var(--surface); }
+.community-list li + li { border-top: 1px solid var(--line); }
+.community-link { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center;
+  gap: .75rem; padding: .85rem 1rem; color: var(--ink); text-decoration: none; }
+.community-link:hover, .community-link:focus-visible { background: var(--paper-2); }
+.community-link__name { font-weight: 650; overflow-wrap: anywhere; }
+.community-link__likes, .library-like { display: flex; align-items: center; gap: .45rem; }
+.community-link__likes { color: var(--brand-accent); white-space: nowrap; }
+.library-like { flex-wrap: wrap; justify-content: flex-start; }
 @media (max-width: 34rem) {
   .admin-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

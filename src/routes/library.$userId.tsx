@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { SummaryModal } from "@/components/BookModal";
 import { Bookshelf } from "@/components/Bookshelf";
+import { LibraryLike } from "@/components/LibraryLike";
 import { Brand } from "@/components/Brand";
 import { Spinner } from "@/components/ui-basic";
 import { usePublicLibrary } from "@/hooks/useLibrary";
@@ -26,7 +27,7 @@ function PublicLibrary() {
     <div className="page">
       <header className="topbar">
         <Link to="/" className="brand-link"><Brand /></Link>
-        <span className="muted small">Read-only shared library</span>
+        <Link to="/community" search={{ q: "", page: 1 }} className="btn btn--sm">Community</Link>
       </header>
       <main className="page__main">
         {status === "loading" && <div className="state"><Spinner /> Loading the library…</div>}
@@ -38,7 +39,8 @@ function PublicLibrary() {
           </div>
         )}
         {status === "ready" && library && (
-          <Bookshelf key={userId} library={library} onOpen={setOpen} emptySlot={<p>This shelf is empty.</p>} />
+          <Bookshelf key={userId} library={library} onOpen={setOpen} emptySlot={<p>This shelf is empty.</p>}
+            actions={<LibraryLike key={userId} userId={userId} initialLikes={library.likes ?? 0} />} />
         )}
       </main>
       {open && <SummaryModal shelf={open} onClose={() => setOpen(null)} />}

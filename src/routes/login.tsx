@@ -44,7 +44,8 @@ function Login() {
 
   return (
     <AuthShell title="Log in" subtitle="Open your personal library."
-      footer={<>New here? <Link to="/signup">Sign up</Link></>}>
+      footer={<>New here? <Link to="/signup">Sign up</Link><br />
+        <Link to="/community" search={{ q: "", page: 1 }}>Browse the community</Link></>}>
       <form onSubmit={submit} noValidate>
         <Field id="email" label="Email" error={errs.email}>
           <input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />

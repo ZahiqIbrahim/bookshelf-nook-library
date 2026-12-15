@@ -41,6 +41,7 @@ export interface ShelfLibrary {
   caption: string;
   totalBooks: number;
   booksRead: number;
+  likes?: number;
   libraryId?: string;
   books: ShelfBook[];
 }
@@ -76,6 +77,7 @@ export const normalizeLibrary = (l: Partial<ShelfLibrary> | null | undefined): S
     caption: l?.caption ?? "",
     totalBooks: l?.totalBooks ?? books.length,
     booksRead: l?.booksRead ?? 0,
+    likes: l?.likes ?? 0,
     libraryId: l?.libraryId,
     books,
   };
