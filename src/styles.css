@@ -550,7 +550,7 @@ input:not([type=checkbox]):focus, textarea:focus {
 
 /* Floating favorite covers */
 .favorites { margin: 0 0 4rem; padding: 1.5rem 0 0; background: transparent; border: 0; border-radius: 0; overflow: visible; }
-.favorites__heading { text-align: center; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 680; letter-spacing: -.045em; }
+.favorites__heading { text-align: center; color: #59645f; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 680; letter-spacing: -.045em; }
 .favorites__viewport {
   --cover-width: clamp(115px, 24vw, 205px);
   --cover-spacing: clamp(100px, 29vw, 220px);
@@ -579,7 +579,7 @@ input:not([type=checkbox]):focus, textarea:focus {
 }
 .favorites__cover img { pointer-events: none; }
 .favorites__detail { min-height: 4.5rem; }
-.favorites__detail h3 { margin-top: 0; }
+.favorites__detail h3 { margin-top: 0; color: #59645f; }
 .favorites__controls { justify-content: center; align-items: center; margin-top: 1.2rem; }
 .favorites__count { min-width: 3rem; text-align: center; }
 @media (prefers-reduced-motion: reduce) {
