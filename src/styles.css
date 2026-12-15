@@ -473,6 +473,7 @@ input:not([type=checkbox]):focus, textarea:focus {
 .library-head__stats dd, .library-head__stats > div + div dd { color: var(--ink); font-size: clamp(1.7rem, 4vw, 2.35rem); }
 .caption-text { max-width: 42rem; line-height: 1.65; }
 .search { margin-bottom: 2.75rem; }
+.search__field input:not([type=checkbox]) { padding-left: 2.75rem; }
 .results__list { gap: .75rem; }
 .result { padding: .85rem; border-radius: 1rem; box-shadow: 0 2px 8px #1d1d1f08; }
 .shelves h2 { font-size: 1.15rem; letter-spacing: -.025em; padding-bottom: 1rem; }
