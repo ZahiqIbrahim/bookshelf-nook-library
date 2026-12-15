@@ -109,6 +109,10 @@ interface LibraryLike { liked: boolean; likes: number }
 const libraryLikeUrl = (userId: string) => "/api/v1/community/libraries/" + encodeURIComponent(userId) + "/like";
 
 export const AdminApi = {
+  deleteUser: (token: string, userId: string) =>
+    adminApi.delete("/users/" + encodeURIComponent(userId), {
+      headers: { Authorization: `Bearer ${token}` },
+    }),
   login: (credentials: { email: string; password: string }) =>
     adminApi.post<{ data: { token: string; expiresIn: number } }>("/login", credentials)
       .then((response) => response.data.data),

@@ -108,6 +108,23 @@ function AdminDashboard({ token, signOut }: { token: string; signOut: (reason?: 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const [deleting, setDeleting] = useState<string | null>(null);
+
+  async function removeUser(userId: string, name: string) {
+    if (!window.confirm(`Permanently delete the user for “${name}”, their email, library, books and likes? This cannot be undone.`)) return;
+    setDeleting(userId);
+    try {
+      await AdminApi.deleteUser(token, userId);
+      if (stats && stats.libraries.length === 1 && page > 1) setPage(page - 1);
+      else setRetry(previous => previous + 1);
+    } catch (err) {
+      const failure = parseApiError(err, "Could not delete the user.");
+      if (failure.status === 401) signOut("Your admin session ended. Sign in again.");
+      else setError(failure.message);
+    } finally {
+      setDeleting(null);
+    }
+  }
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
@@ -158,7 +175,7 @@ function AdminDashboard({ token, signOut }: { token: string; signOut: (reason?: 
               {stats.libraries.length ? (
                 <div className="admin-table-wrap">
                   <table className="admin-table" aria-labelledby="admin-libraries-title">
-                    <thead><tr><th scope="col">Library name</th><th scope="col">Books</th><th scope="col">Read</th><th scope="col">Unread</th><th scope="col">Likes</th></tr></thead>
+                    <thead><tr><th scope="col">Library name</th><th scope="col">Books</th><th scope="col">Read</th><th scope="col">Unread</th><th scope="col">Likes</th><th scope="col">Actions</th></tr></thead>
                     <tbody>
                       {stats.libraries.map((library) => (
                         <tr key={library.id}>
@@ -173,6 +190,12 @@ function AdminDashboard({ token, signOut }: { token: string; signOut: (reason?: 
                           <td>{library.booksRead.toLocaleString()}</td>
                           <td>{(library.totalBooks - library.booksRead).toLocaleString()}</td>
                           <td>{(library.likes ?? 0).toLocaleString()}</td>
+                          <td>
+                            {library.userId && <button className="btn btn--sm" disabled={!!deleting}
+                              onClick={() => void removeUser(library.userId!, library.name)}>
+                              {deleting === library.userId ? "Deleting…" : "Delete user"}
+                            </button>}
+                          </td>
                         </tr>
                       ))}
                     </tbody>
